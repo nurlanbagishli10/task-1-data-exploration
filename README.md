@@ -3,7 +3,23 @@
 Exploratory data analysis of 119,390 bookings from a city hotel and a resort hotel (arrivals July 2015 to August
 2017): data quality audit, cleaning, six charts, and a list of what to settle before building a cancellation model.
 
+- **What it does:** takes a public dataset, finds and fixes its problems, and looks for what cancelled bookings have in
+  common.
+- **Who it helps:** a hotel that wants to know which bookings are risky, and anyone about to train a model on this data.
+- **Built with:** Python, Jupyter, Pandas, Matplotlib.
+
 The full analysis, with outputs, is in [`hotel_bookings_eda.ipynb`](hotel_bookings_eda.ipynb).
+
+## Terms used below
+
+| Term | Meaning |
+| --- | --- |
+| Lead time | days between making the booking and arriving |
+| TA, TO | travel agent, tour operator; "Online TA" is a booking website |
+| Groups, Direct, Offline TA/TO | market segments: how the booking was made |
+| Non Refund | the guest paid the full stay in advance and does not get it back |
+| ADR | average daily rate, the price per night |
+| Leak | a column filled in after the outcome is known, so a model must not use it |
 
 ## Findings
 
@@ -33,6 +49,8 @@ All figures are associations, not causes. "Cancelled" includes no-shows. Unless 
 Needs Python 3.12. The data is included, so no download or account is needed after installing.
 
 ```bash
+git clone https://github.com/nurlanbagishli10/task-1-data-exploration.git
+cd task-1-data-exploration
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -40,7 +58,8 @@ pytest
 jupyter nbconvert --to notebook --execute --inplace hotel_bookings_eda.ipynb
 ```
 
-The last command re-runs the notebook and rewrites the charts. To explore interactively, run `jupyter lab`.
+`pytest` runs the tests. The last command re-runs the notebook and rewrites the charts. To read or change the analysis step by
+step, run `jupyter lab` and open `hotel_bookings_eda.ipynb`. GitHub also shows the notebook without installing anything.
 
 ## How it works
 
@@ -51,12 +70,12 @@ The last command re-runs the notebook and rewrites the charts. To explore intera
   | `agent`, `company` are `NULL` | means "none": a category, never an imputed number |
   | 4 missing `children` | 0 |
   | 488 missing `country` | `Unknown` |
-  | `meal` = `Undefined` | same as `SC` (data dictionary) |
+  | `meal` = `Undefined` | same as `SC`, no meal package (data dictionary) |
   | 180 rows with zero guests | dropped |
-  | ADR of -6.38 and 5400 | price blanked, row kept |
+  | price per night (ADR) of -6.38 and 5400 | price blanked, row kept |
   | identical rows | kept; results compared without them |
 
-* `src/stats.py`: Wilson confidence intervals, cancellation-rate tables, lead-time bands.
+* `src/stats.py`: confidence intervals for rates (Wilson method), cancellation-rate tables, lead-time bands.
 * The notebook lists which columns are usable at booking time, which need confirmation, and which leak.
 
 ## Limitations
